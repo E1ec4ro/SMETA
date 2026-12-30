@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smeta-frontend
+  namespace: smeta
+  labels:
+    app: smeta-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: smeta-frontend
+  template:
+    metadata:
+      labels:
+        app: smeta-frontend
+    spec:
+      imagePullSecrets:
+      - name: gitlab-registry
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - smeta-frontend
+              topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: smeta-frontend
+      containers:
+      - name: frontend
+        image: smeta-frontend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: smeta-config
+        resources:
+          limits:
+            cpu: "1000m"
+            memory: "2Gi"
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smeta-frontend-service
+  namespace: smeta
+spec:
+  type: NodePort
+  selector:
+    app: smeta-frontend
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30080

@@ -1,0 +1,62 @@
+name: smeta
+
+networks:
+  smeta_net:
+    name: smeta_net
+    driver: bridge
+
+services:
+  smeta-backend:
+    build:
+      context: ./smeta-backend
+      dockerfile: Dockerfile
+    image: smeta-backend:test
+    pull_policy: never
+    container_name: smeta-backend
+    networks:
+      - smeta_net
+    ports:
+      - 8010:8010
+    volumes:
+      - ./runtime/storage:/app/storage
+    env_file:
+      - path: ./smeta-backend/.env
+        required: false
+    environment:
+      - APP_ENV=development
+      - HOST=0.0.0.0
+      - PORT=8010
+      - BASE_URL=http://host.docker.internal:11434/v1
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - MODEL_PRIMARY=qwen2.5:7b
+      - MODEL_CHECKER=qwen2.5:7b
+      - MODEL_FALLBACK=qwen2.5vl:7b
+      - MODEL_VISION=qwen2.5vl:7b
+      - OLLAMA_NUM_CTX=8192
+      - LLM_TIMEOUT_SECONDS=1200
+    restart: unless-stopped
+
+  smeta-frontend:
+    build:
+      context: ./smeta-frontend
+      dockerfile: Dockerfile
+    image: smeta-frontend:test
+    pull_policy: never
+    container_name: smeta-frontend
+    networks:
+      - smeta_net
+    ports:
+      - 8085:8000
+    volumes:
+      - ./runtime/data:/app/data
+      - ./runtime/storage:/app/storage
+    env_file:
+      - path: ./smeta-frontend/.env
+        required: false
+    environment:
+      - DEMO_API_BACKEND_URL=http://smeta-backend:8010
+      - DEMO_DATABASE_PATH=data/demo_data.sqlite3
+      - DEMO_API_BACKEND_TIMEOUT_SECONDS=1200
+    depends_on:
+      - smeta-backend
+    restart: unless-stopped

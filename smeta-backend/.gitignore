@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+.cursor/
+
+# Data/Output
+*.sqlite3
+storage/
+*.docx
+!templates/
+!templates/tkp_template.docx
+*.xlsx
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,27 @@
+stages:
+  - test
+  - deploy
+
+test_frontend:
+  stage: test
+  tags:
+    - jetson
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  script:
+    - python3 -m py_compile backend/main.py
+
+deploy_frontend:
+  stage: deploy
+  tags:
+    - jetson
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  script:
+    - docker build -t smeta-frontend:test .
+    - mkdir -p /opt/smeta
+    - if [ -f /opt/smeta/docker-compose.yml ]; then cd /opt/smeta && (docker compose -p smeta up -d --no-deps --force-recreate smeta-frontend || docker-compose -p smeta up -d --no-deps --force-recreate smeta-frontend); fi

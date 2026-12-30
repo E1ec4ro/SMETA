@@ -1,0 +1,13 @@
+openai
+Pillow
+pymupdf
+pypdfium2
+pandas
+python-docx
+python-dotenv
+openpyxl
+fastapi
+uvicorn[standard]
+python-multipart
+redis
+httpx

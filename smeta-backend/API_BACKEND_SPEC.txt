@@ -1,0 +1,373 @@
+МГНОВЕННАЯ СМЕТА API BACKEND SPEC
+================================
+
+Назначение
+----------
+Этот backend выступает закрытым API-слоем для demo/frontend-оболочки.
+Frontend не хранит LLM/API-ключи и не содержит инженерную бизнес-логику:
+он только отправляет файлы и показывает результат, который возвращает backend.
+
+Базовый адрес
+-------------
+Локально:
+
+  http://127.0.0.1:8010
+
+На сервере:
+
+  https://<api-domain>
+
+Рекомендуемый локальный запуск:
+
+  cd api_backend_source
+  python -m pip install -r requirements.txt
+  copy .env.example .env
+  python -m uvicorn web_server:app --host 0.0.0.0 --port 8010
+
+Переменные окружения
+--------------------
+Обязательные:
+
+  API_KEY=<ключ LLM/API провайдера>
+
+Основные:
+
+  BASE_URL=https://api.aitunnel.ru/v1
+  MODEL_PRIMARY=gemini-3-flash-preview
+  MODEL_CHECKER=gemini-3-flash-preview
+  MODEL_FALLBACK=gemini-3-flash-preview
+  LLM_TIMEOUT_SECONDS=45
+  LLM_MAX_RETRIES=3
+
+Ограничения и инфраструктура:
+
+  MAX_UPLOAD_BYTES=15728640
+  DAILY_REQUEST_LIMIT=100
+  MAX_PARALLEL_ANALYSES=3
+  ANALYZE_CACHE_TTL_SECONDS=3600
+  REDIS_URL=
+
+CORS:
+
+  APP_ENV=development
+  CORS_ALLOWED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
+  PRODUCTION_CORS_ALLOWED_ORIGINS=https://app.company.ru,https://portal.company.ru
+  CORS_ALLOW_CREDENTIALS=false
+
+Если APP_ENV=production или APP_ENV=prod, backend использует
+PRODUCTION_CORS_ALLOWED_ORIGINS вместо CORS_ALLOWED_ORIGINS.
+
+Авторизация
+-----------
+На текущей ветке API backend не требует пользовательской авторизации.
+
+Важно: публично этот сервис лучше не открывать напрямую. В production
+рекомендуемый поток такой:
+
+  Client Browser -> demo/backend auth+quota -> API backend -> LLM/provider
+
+То есть пользователь проходит авторизацию и лимиты в demo/backend, а прямой
+доступ к этому API backend закрывается сетевыми правилами, reverse proxy или
+будущим service token.
+
+Форматы данных
+--------------
+JSON endpoints:
+
+  Content-Type: application/json
+
+Upload endpoints:
+
+  Content-Type: multipart/form-data
+
+Поддерживаемые файлы чертежей:
+
+  .pdf, .png, .jpg, .jpeg, .tif, .tiff
+
+preview_png_base64 всегда возвращается без префикса data URL.
+Для отображения в браузере:
+
+  data:image/png;base64,<preview_png_base64>
+
+Endpoints
+---------
+
+1. Healthcheck
+--------------
+GET /api/health
+
+Проверяет, что backend запущен.
+
+Response 200:
+
+  {
+    "ok": true
+  }
+
+Пример:
+
+  curl http://127.0.0.1:8010/api/health
+
+
+2. Preview
+----------
+POST /api/preview
+
+Делает PNG-превью первой страницы PDF или изображения. ИИ не вызывается.
+
+Request multipart/form-data:
+
+  file: required, drawing file
+
+Response 200:
+
+  {
+    "ok": true,
+    "filename": "drawing.pdf",
+    "preview_png_base64": "<base64_png>"
+  }
+
+Ошибки:
+
+  400 - не указано имя файла, пустой файл, файл нельзя открыть
+  413 - файл больше MAX_UPLOAD_BYTES
+
+Пример JavaScript:
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_BASE_URL}/api/preview`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = await response.json();
+  image.src = `data:image/png;base64,${data.preview_png_base64}`;
+
+
+3. Analyze
+----------
+POST /api/analyze
+
+Запускает полный анализ чертежа:
+
+  upload -> preview conversion -> AIEngine -> pipeline post-processing -> JSON result
+
+Request multipart/form-data:
+
+  file: required, drawing file
+  enterprise_settings: optional string, JSON object with company-specific overrides
+
+enterprise_settings example:
+
+  {
+    "employee_fot_per_month": 180000,
+    "working_hours_per_month": 168,
+    "labor_cost_per_hour": 1200,
+    "default_material_price_per_kg": 140,
+    "material_prices_text": "Сталь 45 = 120 руб/кг; 40Х = 160 руб/кг",
+    "tool_database_text": "Станок, державки, пластины, фрезы, стойкость, цены",
+    "tool_cost_per_part": 80,
+    "consumables_cost_per_part": 30,
+    "overhead_percent": 20,
+    "batch_size": 100
+  }
+
+Response 200:
+
+  {
+    "ok": true,
+    "filename": "drawing.pdf",
+    "preview_png_base64": "<base64_png>",
+    "api_usage": {
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cost": 0.0
+      },
+      "summary_ru": "модель ...",
+      "model": "gemini-3-flash-preview",
+      "stage1_model": "gemini-3-flash-preview",
+      "stage2_model": "gemini-3-flash-preview"
+    },
+    "final_clean": "<full clean report>",
+    "result_plain": "<report prepared for result tab>",
+    "validation": [
+      { "text": "<message>", "tag": "error|warning|dfr|..." }
+    ],
+    "body_lines": [
+      { "text": "<line text>", "tag": "it6|dfr|..." }
+    ],
+    "tech": "<technology tab text>",
+    "otk": "<quality-control tab text>",
+    "glossary": "<glossary tab text>",
+    "economics": "<economics tab text>",
+    "enterprise_settings": {},
+    "cached": false
+  }
+
+Если тот же файл и те же enterprise_settings уже анализировались, backend может
+вернуть cached=true.
+
+Ошибки:
+
+  400 - не указано имя файла, пустой файл, файл нельзя открыть
+  413 - файл больше MAX_UPLOAD_BYTES
+  429 - сервис занят, превышен MAX_PARALLEL_ANALYSES, или исчерпан DAILY_REQUEST_LIMIT
+  502 - ошибка LLM/provider
+
+502 response shape:
+
+  {
+    "ok": false,
+    "error_code": "LLM_AUTH_FAILED|LLM_BAD_REQUEST|LLM_UNAVAILABLE|LLM_TIMEOUT|ANALYZE_FAILED",
+    "error": "Ошибка анализа",
+    "detail": "<short technical detail>",
+    "filename": "drawing.pdf"
+  }
+
+Пример JavaScript:
+
+  const settings = {
+    labor_cost_per_hour: 1200,
+    material_prices_text: "Сталь 45 = 120 руб/кг"
+  };
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("enterprise_settings", JSON.stringify(settings));
+
+  const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = await response.json();
+
+
+4. Export Word
+--------------
+POST /api/export/word
+
+Формирует DOCX-отчет.
+
+Request JSON:
+
+  {
+    "title": "ТЕХНИЧЕСКИЙ ОТЧЕТ",
+    "content": "<full report text>",
+    "image_base64": "data:image/png;base64,...."
+  }
+
+Поля:
+
+  title: required string
+  content: required string
+  image_base64: optional string, data URL или чистый base64
+
+Response 200:
+
+  Binary DOCX
+  Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  Filename: export.docx
+
+Ошибки:
+
+  400 - некорректное изображение или тело запроса
+  500 - не удалось сформировать Word
+
+
+5. Export Excel
+---------------
+POST /api/export/excel
+
+Формирует XLSX с экономическим расчетом.
+
+Request JSON, variant A:
+
+  {
+    "rows": [
+      { "Параметр": "Материал", "Значение": "1200 руб" }
+    ]
+  }
+
+Request JSON, variant B:
+
+  {
+    "content": "<full report text>"
+  }
+
+Если передан content, backend сам извлекает экономический блок из отчета.
+
+Response 200:
+
+  Binary XLSX
+  Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  Filename: calculation.xlsx
+
+Ошибки:
+
+  400 - нет данных для Excel
+  500 - не удалось сформировать Excel
+
+
+6. Export Norms
+---------------
+POST /api/export/norms
+
+Формирует XLSX с нормированием времени и трудовой себестоимостью.
+
+Request JSON:
+
+  {
+    "content": "<full report text>",
+    "enterprise_settings": {
+      "labor_cost_per_hour": 1200,
+      "employee_fot_per_month": 180000,
+      "working_hours_per_month": 168
+    }
+  }
+
+Response 200:
+
+  Binary XLSX
+  Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  Filename: norming.xlsx
+
+Ошибки:
+
+  400 - данные по нормированию не найдены
+  500 - не удалось сформировать Excel
+
+Frontend integration flow
+-------------------------
+Рекомендуемая схема для demo/frontend:
+
+1. Пользователь логинится в demo/backend.
+2. demo/backend проверяет компанию, пользователя и дневной лимит.
+3. Frontend отправляет файл в demo/backend.
+4. demo/backend пересылает файл в этот API backend:
+
+     POST <API_BASE_URL>/api/analyze
+
+5. API backend возвращает результат анализа.
+6. demo/backend сохраняет историю/лимит и возвращает результат frontend.
+7. Frontend показывает вкладки:
+
+     result_plain -> "Результат"
+     tech         -> "Технология"
+     otk          -> "ОТК"
+     glossary     -> "Глоссарий"
+     economics    -> "Экономика"
+
+Файлы экспорта можно вызывать либо напрямую из demo/backend-прокси, либо через
+закрытый server-to-server запрос к API backend.
+
+Operational notes
+-----------------
+- API_KEY и другие секреты должны лежать только на сервере.
+- Не коммитить .env.
+- Для production ограничить CORS конкретными доменами.
+- Для тяжелой нагрузки включить REDIS_URL, чтобы кэш был общим между процессами.
+- MAX_PARALLEL_ANALYSES защищает backend от одновременных дорогих LLM-запросов.
+- MAX_UPLOAD_BYTES ограничивает размер входных файлов.

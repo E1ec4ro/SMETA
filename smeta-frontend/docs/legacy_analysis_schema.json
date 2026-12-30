@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": ["geometry", "layers", "text_annotations", "blocks", "bounding_box"],
+  "properties": {
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "lines": { "type": "array" },
+        "circles": { "type": "array" },
+        "polylines": { "type": "array" }
+      }
+    },
+    "layers": { "type": "array", "items": { "type": "string" } },
+    "text_annotations": { "type": "array" },
+    "blocks": { "type": "array" },
+    "bounding_box": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}
+

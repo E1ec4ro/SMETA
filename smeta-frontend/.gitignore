@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.env
+
+# Runtime data
+*.sqlite3
+storage/
+
+# Generated exports
+*.docx
+*.xlsx
+
+# IDE/OS
+.vscode/
+.idea/
+.cursor/
+.DS_Store
+Thumbs.db

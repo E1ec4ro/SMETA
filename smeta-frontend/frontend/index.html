@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>МГНОВЕННАЯ СМЕТА — demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=3.5" />
+</head>
+<body>
+  <section class="auth-screen auth-screen--ds" id="authScreen">
+    <div class="auth-card auth-card--ds">
+      <div class="auth-visual">
+        <div class="auth-visual-top">
+          <p class="auth-visual-org">Предприятие (Демо)</p>
+          <div class="auth-logo-wordmark" aria-hidden="true">МГНОВЕННАЯ СМЕТА</div>
+          <p class="auth-visual-tagline">Анализ инженерной документации</p>
+        </div>
+        <div class="auth-claim">
+          <h1 class="auth-claim-title">МГНОВЕННАЯ СМЕТА</h1>
+          <p class="auth-claim-text">
+            Инженерная система для анализа чертежей, технологических карт, норм времени, контроля ОТК и подготовки производственного комплекта документов.
+          </p>
+        </div>
+      </div>
+      <div class="auth-panel auth-panel--nextup">
+        <h2 class="auth-panel-title" id="authPanelTitle">Вход специалиста</h2>
+        <p class="auth-panel-desc" id="authPanelSubtitle">Введите логин и пароль, чтобы получить доступ к демо-сервису.</p>
+        <div class="auth-forms-stack">
+          <div id="authLoginView" class="auth-form-pane auth-form-pane--active" role="region" aria-labelledby="authPanelTitle">
+            <form id="loginForm" class="auth-login-form">
+              <div class="field-grid auth-field-grid auth-field-stack">
+                <label class="field auth-field">Логин<input id="loginInput" autocomplete="username" required /></label>
+                <label class="field auth-field">Пароль<input id="passwordInput" type="password" autocomplete="current-password" required /></label>
+              </div>
+              <button type="submit" class="primary-btn auth-submit">Войти</button>
+              <p class="auth-error" id="loginError"></p>
+            </form>
+          </div>
+        </div>
+        <button type="button" class="admin-entry" id="authAdminEntry">Вход администратора</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout layout--ds hidden" id="appLayout">
+    <div class="workspace-frame workspace-frame--ds">
+      <header class="workspace-head workspace-head--ds">
+        <div class="workspace-org workspace-org--ds">Предприятие (Демо)</div>
+        <div class="workspace-brand">
+          <div class="workspace-brand-title workspace-brand-title--ds">МГНОВЕННАЯ СМЕТА</div>
+          <div class="workspace-brand-sub workspace-brand-sub--ds">Анализ инженерной документации</div>
+        </div>
+        <div class="workspace-connection workspace-connection--ds">
+          <div>Текущее время: <span id="workspaceTime">--:--:--</span></div>
+          <div>Статус подключения: <span class="status-dot"></span><span id="workspaceConnection">подключено</span></div>
+          <div class="workspace-meta-chips">
+            <span class="workspace-quota-chip" id="workspaceQuotaDisplay">Лимит: —</span>
+            <button
+              type="button"
+              class="workspace-user-chip workspace-user-chip--ds"
+              id="workspaceUserName"
+              aria-haspopup="dialog"
+              aria-controls="userProfileModal"
+            >
+              Предприятие (Демо)
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace-body tools-collapsed" id="workspaceBody">
+        <div class="workspace-sidebar-shell">
+          <aside class="workspace-tools workspace-tools--ds workspace-sidebar collapsed" id="workspaceTools">
+            <div class="workspace-sidebar-scroll">
+            <nav class="workspace-sidebar-nav" aria-label="Функции">
+              <div class="workspace-sidebar-nav-title">Функции</div>
+              <button type="button" class="workspace-nav-btn" id="btnBackHome">
+                <svg class="workspace-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 10 12 4l8 6v10a2 2 0 0 1-2 2h-4v-6h-4v6H6a2 2 0 0 1-2-2V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+                <span class="workspace-nav-text"><strong>Вернуться в начало</strong><span>Личный кабинет</span></span>
+              </button>
+            </nav>
+            <nav class="workspace-sidebar-nav" aria-label="Информация">
+              <div class="workspace-sidebar-nav-title">Информация</div>
+              <button type="button" class="workspace-nav-btn drawer-btn" data-drawer="history" id="btnHistoryLeft">
+                <svg class="workspace-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 8v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span class="workspace-nav-text"><strong>История версий</strong><span>Версии отчётов</span></span>
+              </button>
+              <button type="button" class="workspace-nav-btn" id="btnSidebarAskQuestion">
+                <svg class="workspace-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="M9 10h.01M15 10h.01M10 14h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span class="workspace-nav-text"><strong>Задай вопрос</strong><span>Связь с поддержкой</span></span>
+              </button>
+              <button type="button" class="workspace-nav-btn drawer-btn hidden" id="btnUsersAdmin" data-drawer="users">
+                <svg class="workspace-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 10v-2a4 4 0 0 0-3-3.87M21 13a4 4 0 0 0-7.63-1.07" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span class="workspace-nav-text"><strong>Учётные записи</strong><span>Администрирование</span></span>
+              </button>
+              <button type="button" class="workspace-nav-btn drawer-btn hidden" data-drawer="nuances">
+                <svg class="workspace-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M9 22h6M10 11h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span class="workspace-nav-text"><strong>Нюансы детали</strong><span>Опыт производства</span></span>
+              </button>
+            </nav>
+            </div>
+            <div class="workspace-sidebar-footer">
+              <button type="button" class="workspace-sidebar-logout" id="logoutBtn" aria-label="Выйти">
+                <svg class="workspace-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="workspace-sidebar-logout-label">Выйти</span>
+              </button>
+            </div>
+          </aside>
+          <button type="button" class="workspace-sidebar-toggle" id="workspaceToolsToggle" aria-expanded="false" aria-label="Развернуть боковое меню">›</button>
+        </div>
+
+        <main class="workspace-main workspace-main--ds">
+          <div id="workspaceMainIdle" class="workspace-main-idle workspace-main-idle--ds">
+            <div class="workspace-idle-body">
+              <div class="workspace-analyze-setup-root">
+                <div
+                  class="analyze-setup-dialog analyze-setup-dialog--idle-inline"
+                  role="region"
+                  aria-labelledby="analyzeSetupTitle"
+                >
+                  <div
+                    class="analyze-setup-shell analyze-setup-shell--split5050 analyze-setup-shell--ds-hero analyze-setup-shell--drawing-wait"
+                    id="analyzeSetupShell"
+                  >
+                    <div class="analyze-setup-forms-column ds-intro-card">
+                      <div class="analyze-setup-head-gap">
+                        <div class="analyze-setup-head analyze-setup-head--solo" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                          <h2 id="analyzeSetupTitle" style="margin: 0;">Параметры анализа</h2>
+                          <div class="analyze-mode-segmented" role="tablist" aria-label="Тип объекта анализа" style="display: inline-flex; align-items: center; background: rgba(10, 14, 24, 0.75); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 4px; gap: 4px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);">
+                            <button type="button" class="mode-seg-btn active" id="btnModePart" role="tab" aria-selected="true" title="Расчёт одиночной детали (токарная, фрезерная обработка)" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 700; border: 1px solid rgba(52, 211, 153, 0.7); box-shadow: 0 2px 10px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); padding: 6px 15px; border-radius: 9px; cursor: pointer;">Деталь</button>
+                            <button type="button" class="mode-seg-btn" id="btnModeAssembly" role="tab" aria-selected="false" title="Расчёт сборочной единицы (СБ, сварка/сборка, спецификация)" style="border: 1px solid transparent; background: transparent; color: rgba(247, 248, 251, 0.68); font-weight: 600; padding: 6px 15px; border-radius: 9px; cursor: pointer;">Сборочный чертеж</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="analyze-setup-intro-stack">
+                        <div
+                          class="analyze-setup-drawing-dropzone"
+                          id="setupDrawingDropzone"
+                          role="presentation"
+                        >
+                          <div class="analyze-setup-drawing-dropzone__shimmer" aria-hidden="true"></div>
+                          <div
+                            class="analyze-setup-required analyze-setup-required--primary analyze-setup-primary--hero analyze-setup-required--drawing-centered"
+                            id="analyzeSetupPrimary"
+                          >
+                            <div class="analyze-setup-tile analyze-setup-tile--drawing-hero">
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow analyze-setup-tooltip-host--drawing-centered">
+                                <button type="button" class="workspace-btn analyze-setup-btn analyze-setup-btn--drawing-primary" id="setupDrawingBtn">
+                                  Прикрепите файл чертежа
+                                </button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Главный шаг для ИИ: png, jpeg, PDF и др.<br />
+                                  При желании добавьте CAD (DWG) в блоке ниже после выбора файла.
+                                </div>
+                              </div>
+                              <div class="analyze-setup-file-block">
+                                <ul id="setupDrawingAttachedList" class="analyze-setup-attached-list hidden" aria-label="Прикреплённые файлы чертежа"></ul>
+                                <p id="setupDrawingEmptyHint" class="analyze-setup-file hidden" aria-live="polite">Статус загрузки: Не выбрано</p>
+                              </div>
+                            </div>
+                          </div>
+
+                          
+                          <div id="analyzeSetupAssembly" class="hidden" style="width: 100%;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: 100%;">
+                              
+                              <div class="analyze-setup-tile" style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.15); padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); min-height: 110px;">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupAssemblyMainBtn" style="font-size: 11px; min-height: 32px; padding: 6px 10px; border-radius: 10px; width: 100%; font-weight: 600; text-align: center;">
+                                  Сборочный чертеж
+                                </button>
+                                <div style="margin-top: 8px; font-size: 11px; color: rgba(247, 248, 251, 0.62); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all;" id="assemblyMainFileName">Не выбран</div>
+                              </div>
+                              
+                              
+                              <div class="analyze-setup-tile" style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.15); padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); min-height: 110px;">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupAssemblyPartsBtn" style="font-size: 11px; min-height: 32px; padding: 6px 10px; border-radius: 10px; width: 100%; font-weight: 600; text-align: center;">
+                                  Чертежи деталей
+                                </button>
+                                <div style="margin-top: 8px; font-size: 11px; color: rgba(247, 248, 251, 0.62); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all;" id="assemblyPartsFileNames">Не выбраны</div>
+                              </div>
+
+                              
+                              <div class="analyze-setup-tile" style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.15); padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); min-height: 110px;">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupAssemblySpecBtn" style="font-size: 11px; min-height: 32px; padding: 6px 10px; border-radius: 10px; width: 100%; font-weight: 600; text-align: center;">
+                                  Спецификация
+                                </button>
+                                <div style="margin-top: 8px; font-size: 11px; color: rgba(247, 248, 251, 0.62); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all;" id="assemblySpecFileName">Не выбрана</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="analyze-setup-reset-strip analyze-setup-reset-strip--compact">
+                          <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                            <button type="button" class="analyze-setup-reset-btn" id="setupResetAllParamsBtn">
+                              <span class="analyze-setup-reset-icon" aria-hidden="true">↺</span>
+                              <span>Сбросить все параметры</span>
+                            </button>
+                            <div class="analyze-setup-hint-tooltip" role="tooltip">
+                              Очищает параметры предприятия, экономические таблицы, уточнения для ИИ и выбранные файлы. Действие требует подтверждения.
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="analyze-setup-deferred" id="analyzeSetupDeferred" aria-hidden="true">
+                          <div class="analyze-setup-deferred-inner" inert>
+                            <div class="analyze-setup-ai-row analyze-setup-ai-row--top">
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupClarifyOpen">Уточните данные у ИИ</button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Здесь можно поменять прикреплённые документы. Для отчёта ИИ нужен файл изображения чертежа и при желании CAD (DWG); технологическая карта не требуется.
+                                </div>
+                              </div>
+                            </div>
+                            <div class="analyze-setup-lock-hint hidden" id="analyzeLockedHint">
+                              Вы уже добавили текущие файлы проекта; при смене чертежа будет использована новая попытка. На экране отчёта нажмите «Пересобрать», затем здесь — «Начать анализ».
+                            </div>
+
+                            <div class="analyze-setup-group-title">Дополнительные параметры:</div>
+                            <div class="analyze-setup-extra">
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupEnterpriseBtn">Параметры предприятия</button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Вам необходимо самостоятельно заполнить те данные, которые вы считаете необходимыми для уточнения расчетов
+                                </div>
+                              </div>
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupEconomicsBtn">Экономические параметры</button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Вам необходимо самостоятельно заполнить те данные, которые вы считаете необходимыми для уточнения расчетов
+                                </div>
+                              </div>
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                                <button type="button" class="workspace-btn analyze-setup-btn analyze-setup-btn--template" id="setupParamTemplateBtn">
+                                  <span class="analyze-setup-btn-icon">📋</span> Выбор шаблона параметров
+                                </button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Выбор или создание версии производственных и экономических параметров (Базовый / Производственный / Пользовательский)
+                                </div>
+                              </div>
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupErpBtn">Подключение к ERP</button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Подключение к учётной системе и первичная загрузка справочных данных (необязательно)
+                                </div>
+                              </div>
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupCadBtn">Чертеж в формате CAD</button>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Данный формат используется в случае наличия CAD-программы с открытым файлом чертежа.<br />
+                                  Анализ производится посредством извлечения данных из проектируемого файла
+                                </div>
+                                <div class="analyze-setup-file-block">
+                                  <ul id="setupCadAttachedList" class="analyze-setup-attached-list hidden" aria-label="Прикреплённые CAD-файлы"></ul>
+                                  <p id="setupCadEmptyHint" class="analyze-setup-file">Статус загрузки: Не выбрано</p>
+                                </div>
+                              </div>
+                              <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--narrow" style="grid-column: span 2; margin-top: 4px;">
+                                <button type="button" class="workspace-btn analyze-setup-btn" id="setupTechProcessBtn" style="width: 100%;">Выбор тех. процесса</button>
+                              <div class="analyze-setup-active-template-badge" id="analyzeSetupActiveTemplateBadge" style="grid-column: span 2; margin-top: 6px;">
+                                <span class="analyze-setup-active-template-dot"></span>
+                                <span>Активный шаблон параметров: <strong id="analyzeSetupActiveTemplateName">Шаблон для проверки - АТ</strong></span>
+                              </div>
+                                <div class="analyze-setup-hint-tooltip" role="tooltip">
+                                  Выбор типа технологического процесса для расчёта (металлоконструкции, лазерная резка и др.)
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="analyze-setup-tail-spacer" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="analyze-setup-preview-column ds-blueprint-card">
+                      <div class="ds-blueprint-head">
+                        <strong>Предпросмотр чертежа</strong>
+                      </div>
+                      <div class="analyze-setup-preview-card analyze-setup-preview-card--side ds-drawing-shell">
+                        <div class="analyze-setup-preview-wrap ds-drawing-area" id="setupPreviewWrap">
+                          <span class="analyze-setup-preview-placeholder" id="setupPreviewPlaceholder">Предпросмотр появится после выбора файла чертежа</span>
+                          <img id="setupPreviewImg" class="hidden analyze-setup-preview-img" alt="Предпросмотр чертежа" draggable="false" />
+                        </div>
+                        <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--preview-zoom">
+                          <div class="preview-zoom-toolbar preview-zoom-toolbar--setup ds-drawing-zoom" aria-label="Масштаб превью">
+                            <button type="button" class="preview-zoom-btn" id="setupPreviewZoomOut" title="Отдалить">−</button>
+                            <button type="button" class="preview-zoom-btn preview-zoom-btn--text" id="setupPreviewZoomReset" title="Сброс масштаба">100%</button>
+                            <button type="button" class="preview-zoom-btn" id="setupPreviewZoomIn" title="Приблизить">+</button>
+                          </div>
+                          <p class="analyze-setup-preview-hint analyze-setup-hint-tooltip analyze-setup-hint-tooltip--light" role="tooltip">
+                            Колёсико мыши — масштаб. Увеличив превью, сдвигайте изображение полосами прокрутки или перетаскиванием (зажмите левую кнопку мыши).
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="analyze-setup-submit-wrap analyze-setup-submit-wrap--centered analyze-setup-submit-wrap--grid-span">
+                      <button type="button" class="analyze-setup-submit-btn" id="setupExecuteBtn">Начать анализ</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="workspaceAnalysisShell" class="workspace-analysis-shell hidden">
+            <div class="workspace-progress-region">
+              <div class="workspace-status-wrap" id="workspaceStatusIdle">
+                <p class="status workspace-status--ds" id="status">Добавьте изображение чертежа и при необходимости CAD (DWG). Технологическая карта не обязательна.</p>
+              </div>
+              <div class="analysis-progress analysis-progress--ds analysis-progress--idle" id="analysisProgress" aria-live="polite">
+                <div class="progress-headline">
+                  <h3>Прогресс анализа</h3>
+                  <span id="flowPercent">0%</span>
+                </div>
+                <div class="flow-line"><div class="flow-fill" id="flowFill"></div></div>
+                <div class="flow-steps" id="flowSteps"></div>
+              </div>
+            </div>
+            <div class="workspace-content-row workspace-content-row--ds">
+              <section class="card tabs-card workspace-tabs-card workspace-panel workspace-panel--tabs">
+                <div class="workspace-tab-toolbar">
+                  <select id="workspaceTabSelect" class="workspace-tab-select" aria-label="Раздел отчёта">
+                    <option value="result" selected>Результат</option>
+                    <option value="cad">CAD-анализ</option>
+                    <option value="tech">Технология</option>
+                    <option value="otk">Контроль ОТК</option>
+                    <option value="glossary">Глоссарий</option>
+                    <option value="logs">Логи</option>
+                  </select>
+                  <button type="button" class="workspace-mini-btn workspace-tab-toolbar-rebuild" id="btnRebuild">Пересобрать</button>
+                  <button type="button" class="workspace-mini-btn workspace-tab-toolbar-new" id="btnNewCalculation" title="Очистить текущий отчёт и перейти к расчёту новой детали">+ Новый расчёт</button>
+                  <button type="button" class="workspace-mini-btn workspace-tab-toolbar-expand" id="btnToggleExpandResults" title="Развернуть результаты анализа во весь экран или вернуть разделенный вид">⛶ Во весь экран</button>
+                </div>
+
+                <div class="tab-panels">
+                  <div class="tab-panel active" id="panel-result">
+                    <div class="panel-result-scroll">
+                      <div class="text-out text-out-rich" id="outResult"></div>
+                    </div>
+                    <div class="panel-result-ask-footer">
+                      <div class="panel-result-ask-fade" aria-hidden="true"></div>
+                      <button type="button" class="workspace-inline-btn" id="btnAskAi">Спроси у ИИ...</button>
+                    </div>
+                  </div>
+                  <div class="tab-panel" id="panel-cad">
+                    <div class="text-out text-out-rich" id="outCad"></div>
+                  </div>
+                  <div class="tab-panel" id="panel-tech">
+                    <pre class="text-out text-tech" id="outTech"></pre>
+                  </div>
+                  <div class="tab-panel" id="panel-otk">
+                    <pre class="text-out text-otk" id="outOtk"></pre>
+                  </div>
+                  <div class="tab-panel" id="panel-glossary">
+                    <pre class="text-out text-glossary" id="outGlossary"></pre>
+                  </div>
+                  <div class="tab-panel hidden" id="panel-economics">
+                    <div id="pureCostBanner" class="pure-cost-banner hidden">
+                      <div class="pure-cost-badge">
+                        <span class="pure-cost-badge__icon">🎯</span>
+                        <div class="pure-cost-badge__text">
+                          <span class="pure-cost-badge__label">Чистая себестоимость детали по чертежу (без накладных цеха и параметров предприятия):</span>
+                          <span class="pure-cost-badge__val" id="pureCostVal">—</span>
+                        </div>
+                      </div>
+                    </div>
+                    <pre class="text-out text-economics" id="outEconomics"></pre>
+                  </div>
+                  <div class="tab-panel" id="panel-logs">
+                    <pre class="text-out text-logs" id="outLogs"></pre>
+                  </div>
+                </div>
+              </section>
+              <section class="workspace-preview-card workspace-panel workspace-panel--preview workspace-preview-card--blueprint">
+                <div class="workspace-preview-head workspace-preview-head--blueprint">
+                  <h3 class="workspace-preview-title workspace-preview-title--blueprint">Предпросмотр чертежа</h3>
+                </div>
+                <div class="workspace-preview-drawing-shell ds-drawing-shell">
+                  <div class="preview-wrap workspace-preview-wrap ds-drawing-area" id="previewWrap">
+                    <span class="preview-placeholder">Предпросмотр чертежа</span>
+                    <img id="previewImg" alt="Превью" class="hidden" draggable="false" />
+                  </div>
+                  <div class="analyze-setup-tooltip-host analyze-setup-tooltip-host--preview-zoom workspace-preview-zoom-host">
+                    <div class="preview-zoom-toolbar preview-zoom-toolbar--setup ds-drawing-zoom" aria-label="Масштаб превью">
+                      <button type="button" class="preview-zoom-btn" id="previewZoomOut" title="Отдалить">−</button>
+                      <button type="button" class="preview-zoom-btn preview-zoom-btn--text" id="previewZoomReset" title="Сброс масштаба">100%</button>
+                      <button type="button" class="preview-zoom-btn" id="previewZoomIn" title="Приблизить">+</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="workspace-bottom-actions">
+              <button type="button" class="workspace-btn workspace-btn-primary-large" id="btnExportCenter">Экспорт</button>
+            </div>
+            <button type="button" class="workspace-support-btn" id="btnSupport">ЗАДАЙ ВОПРОС !</button>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="legacy-controls hidden">
+      <div id="userInfo">Предприятие (Демо)</div>
+      <div id="quotaDetails">Осталось: 5 из 5</div>
+      <label class="file-label"><input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,image/*,application/pdf" /></label>
+      <label class="file-label"><input type="file" id="assemblyPartsInput" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,image/*,application/pdf" /></label>
+      <label class="file-label"><input type="file" id="assemblySpecInput" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,image/*,application/pdf,.xlsx,.xls,.docx,.doc,.txt" /></label>
+      <label class="file-label"><input type="file" id="cadInput" accept=".slddrw,.sldprt,.sldasm,.drw,.dwg,.dxf" /></label>
+      <div id="requiredCounter"></div>
+      <input id="employeeFot" type="number" />
+      <input id="workingHours" type="number" />
+      <input id="laborRate" type="number" />
+      <input id="materialDefaultPrice" type="number" />
+      <input id="toolCost" type="number" />
+      <input id="consumablesCost" type="number" />
+      <input id="overheadPercent" type="number" />
+      <input id="batchSize" type="number" />
+      <textarea id="materialPrices"></textarea>
+      <textarea id="toolDatabase"></textarea>
+      <input id="materialCsvInput" type="file" accept=".csv,text/csv,text/plain" />
+      <input id="toolCsvInput" type="file" accept=".csv,text/csv,text/plain" />
+      <button type="button" id="saveSettingsBtn">Сохранить параметры</button>
+      <button type="button" id="btnAnalyze" disabled>Анализ</button>
+      <button type="button" id="btnWord">Word</button>
+      <button type="button" id="btnExcel">Excel</button>
+      <button type="button" id="btnTdTk">ТД / ТК</button>
+      <button type="button" id="btnTcp">ТКП</button>
+      <button type="button" id="btnNorm">Нормы</button>
+      <button type="button" id="btnCopy">Копировать</button>
+      <h1 class="title">Анализ инженерной документации</h1>
+      <section class="card clarifications-card hidden" id="clarificationsCard">
+        <h2 class="clarifications-title">Уточнения в тексте отчёта</h2>
+        <p class="clarifications-intro">Если в итоговом документе остались вспомогательные вопросы, они перечислены ниже.</p>
+        <ol class="clarifications-list" id="clarificationsList"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div id="userProfileModal" class="modal-overlay modal-overlay--ds user-profile-modal-overlay hidden" aria-hidden="true">
+    <div
+      class="modal-dialog modal-dialog--ds user-profile-modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cabinetHeading"
+    >
+      <div class="post-auth post-auth--ds user-profile-modal-surface">
+        <section class="cabinet-card cabinet-card--ds" aria-labelledby="cabinetHeading">
+          <div class="cabinet-head cabinet-head--ds cabinet-head--with-actions">
+            <div>
+              <h2 class="cabinet-title" id="cabinetHeading">Личный кабинет</h2>
+              <p class="cabinet-subtitle" id="cabinetUserLine">—</p>
+            </div>
+            <button type="button" class="workspace-btn" id="userProfileModalClose">Закрыть</button>
+          </div>
+          <div class="dashboard-grid dashboard-grid--ds">
+            <div class="dash-card dash-card--ds"><span>Анализов</span><strong id="dashAnalyses">0</strong></div>
+            <div class="dash-card dash-card--ds"><span>Документов</span><strong id="dashDocs">0</strong></div>
+            <div class="dash-card dash-card--ds"><span>Экономия</span><strong id="dashSaving">—</strong></div>
+            <div
+              class="dash-card dash-card--ds"
+              title="Запуски без сохранённого отчёта в истории (часто — ожидание уточнений по анализу)."
+            >
+              <span>Ошибок</span><strong id="dashErrors">0</strong>
+            </div>
+          </div>
+          <div class="cabinet-profile-grid">
+            <div class="cabinet-profile-field">
+              <span class="cabinet-profile-label">ФИО специалиста</span>
+              <strong id="cabinetDisplayName">—</strong>
+            </div>
+            <div class="cabinet-profile-field">
+              <span class="cabinet-profile-label">Организация</span>
+              <strong id="cabinetOrg">—</strong>
+            </div>
+            <div class="cabinet-profile-field">
+              <span class="cabinet-profile-label">Роль</span>
+              <strong id="cabinetRole">—</strong>
+            </div>
+          </div>
+          <div class="cabinet-toolbar">
+            <button type="button" class="cabinet-export-btn" id="btnExportCabinetStats">Экспорт статистики</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="clarifyModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true" style="backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(4, 6, 12, 0.78) !important;">
+    <div class="modal-dialog modal-dialog--ds clarify-dialog clarify-dialog--split" role="dialog" aria-modal="true" aria-labelledby="clarifyModalTitle" style="display: flex !important; flex-direction: row !important; width: min(1280px, 96vw) !important; max-width: 1280px !important; height: min(88vh, 820px) !important; max-height: min(88vh, 820px) !important; overflow: hidden !important; padding: 0 !important; border-radius: 24px !important;">
+      <div class="clarify-split-col clarify-split-col--form" style="flex: 0 0 520px !important; width: 520px !important; max-width: 520px !important; min-width: 380px !important; display: flex !important; flex-direction: column !important; padding: 24px 24px 0 24px !important; overflow-y: auto !important; border-right: 1px solid rgba(255, 255, 255, 0.12) !important;">
+        <h2 id="clarifyModalTitle">Уточнения перед итоговым отчётом</h2>
+        <p class="modal-intro" id="clarifyModalIntro">
+          По чертежу выполнен предварительный разбор. Ответьте на вопросы — после этого будет сформирован полный документ.
+        </p>
+        <div id="clarifyModalFields"></div>
+        <div id="clarifyModalError" class="modal-error-msg hidden" style="color: var(--error, #ff5c5c); margin: 10px 0; font-size: 13px; text-align: center; font-weight: 500;"></div>
+        <div class="modal-actions" style="margin: auto -24px 0 -24px; padding: 16px 24px; border-radius: 0 0 0 24px;">
+          <button type="button" class="btn btn-secondary" id="clarifyModalCancel">Отмена</button>
+          <button type="button" class="btn btn-primary" id="clarifyModalSubmit">Сформировать отчёт</button>
+        </div>
+      </div>
+      <div class="clarify-split-col clarify-split-col--preview" style="flex: 1 1 0 !important; min-width: 380px !important; display: flex !important; flex-direction: column !important; background: rgba(10, 13, 20, 0.85) !important; overflow: hidden !important;">
+        <div class="clarify-preview-head" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid rgba(255, 255, 255, 0.1); flex-shrink: 0;">
+          <span class="clarify-preview-title">Предпросмотр чертежа</span>
+          <div class="clarify-zoom-toolbar">
+            <button type="button" class="clarify-zoom-btn" id="clarifyZoomOut" title="Уменьшить">−</button>
+            <button type="button" class="clarify-zoom-btn" id="clarifyZoomReset" title="Сбросить масштаб">100%</button>
+            <button type="button" class="clarify-zoom-btn" id="clarifyZoomIn" title="Увеличить">+</button>
+          </div>
+        </div>
+        <div class="clarify-preview-body" id="clarifyPreviewBody" style="flex: 1 1 0 !important; min-height: 250px !important; height: 100% !important; overflow: auto !important; display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important;">
+          <img id="clarifyPreviewImg" alt="Предпросмотр чертежа для уточнения" class="clarify-preview-img hidden" draggable="false" style="max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center;" />
+          <div id="clarifyPreviewPlaceholder" class="clarify-preview-placeholder">Загрузка чертежа...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="askAiModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds clarify-dialog" role="dialog" aria-modal="true" aria-labelledby="askAiModalTitle">
+      <h2 id="askAiModalTitle">Уточнения для пересборки ответа</h2>
+      <p class="modal-intro">Все прошлые уточнения текущего проекта сохранены в этой сессии. Добавьте новые, чтобы дополнить итоговый ответ.</p>
+      <div id="askAiHistory" class="ask-ai-history"></div>
+      <div id="askAiFields" class="ask-ai-fields"></div>
+      <div class="ask-ai-add-row">
+        <button type="button" class="workspace-btn" id="askAiAddParam">Добавить параметр</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="askAiCancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="askAiSubmit">Пересобрать ответ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trainingChoiceModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds export-dialog" role="dialog" aria-modal="true" aria-labelledby="trainingChoiceTitle">
+      <div class="export-dialog-head">
+        <h2 id="trainingChoiceTitle">Пройти обучение?</h2>
+        <button type="button" class="workspace-btn" id="trainingChoiceClose">Закрыть</button>
+      </div>
+      <p class="modal-intro">
+        Хотите пройти короткое обучение по интерфейсу «МГНОВЕННАЯ СМЕТА» или сразу перейти к работе?
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="trainingChoiceSkip">Начать работу</button>
+        <button type="button" class="btn btn-primary" id="trainingChoiceStart">Пройти обучение</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tourOverlay" class="tour-overlay hidden" aria-hidden="true">
+    <div class="tour-dimmer" aria-hidden="true">
+      <svg class="tour-dimmer-svg" id="tourDimmerSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <mask id="tourDimMask">
+            <rect id="tourDimMaskBg" x="0" y="0" width="100%" height="100%" fill="white" />
+            <rect id="tourDimMaskHole" fill="black" rx="18" ry="18" width="0" height="0" />
+          </mask>
+        </defs>
+        <rect id="tourDimMaskFill" x="0" y="0" width="100%" height="100%" fill="rgba(10, 12, 18, 0.7)" mask="url(#tourDimMask)" />
+      </svg>
+    </div>
+    <div class="tour-spotlight" id="tourSpotlight" aria-hidden="true"></div>
+    <div class="tour-tooltip" id="tourTooltip" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+      <div class="tour-tooltip-head">
+        <div class="tour-title" id="tourTitle">Обучение</div>
+        <div class="tour-step" id="tourStep">Шаг 1</div>
+      </div>
+      <div class="tour-body" id="tourBody"></div>
+      <div class="tour-actions">
+        <button type="button" class="btn btn-secondary" id="tourPrev">Назад</button>
+        <button type="button" class="btn btn-secondary" id="tourSkip">Пропустить</button>
+        <button type="button" class="btn btn-primary" id="tourNext">Далее</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds export-dialog" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="export-dialog-head">
+        <h2 id="exportModalTitle">Выберите удобный для вас формат экспорта</h2>
+        <button type="button" class="workspace-btn" id="exportModalClose">Вернуться</button>
+      </div>
+      <div class="export-dialog-grid">
+        <div class="export-dialog-col">
+          <button type="button" class="workspace-btn export-option" id="exportWord">Word</button>
+          <button type="button" class="workspace-btn export-option" id="exportExcel">Excel</button>
+          <button type="button" class="workspace-btn export-option" id="exportTdTk">ТД / ТК</button>
+          <button type="button" class="workspace-btn export-option" id="exportEstd">ЕСТД</button>
+          <button type="button" class="workspace-btn export-option" id="exportNorm">Экспорт Норм</button>
+        </div>
+        <div class="export-dialog-col export-dialog-col-right">
+          <button type="button" class="workspace-btn export-option export-option-large" id="exportTcp">Вывод ТКП</button>
+          <button type="button" class="workspace-btn export-option export-option-large" id="exportPlannedCalc">Плановая калькуляция</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="plannedCalcPreviewWarnModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds planned-calc-preview-warn-dialog" role="dialog" aria-modal="true" aria-labelledby="plannedCalcPreviewWarnTitle">
+      <div class="params-head">
+        <h2 id="plannedCalcPreviewWarnTitle">Предварительный просмотр</h2>
+      </div>
+      <div class="planned-calc-preview-warn-body">
+        <p>Данная таблица <strong>не является итоговой</strong> плановой калькуляцией.</p>
+        <p>Это предварительный просмотр: система собирает все введённые вами экономические параметры (нормативы, материалы, трудозатраты, услуги) и рассчитывает калькуляцию <strong>без участия ИИ</strong>.</p>
+        <p>После анализа чертежа вы получите полный отчёт с уточнёнными данными и итоговую плановую калькуляцию на основе результата ИИ.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="plannedCalcPreviewWarnCancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="plannedCalcPreviewWarnContinue">Показать таблицу</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="plannedCalcModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds planned-calc-dialog" role="dialog" aria-modal="true" aria-labelledby="plannedCalcTitle">
+      <div class="params-head">
+        <h2 id="plannedCalcTitle">Плановая калькуляция затрат</h2>
+        <button type="button" class="workspace-btn" id="plannedCalcModalClose">Закрыть</button>
+      </div>
+      <p id="plannedCalcModalIntro" class="planned-calc-modal-intro hidden">Данные ниже сформированы из отчёта ИИ и совпадают с содержимым Excel-файла.</p>
+      <p id="plannedCalcModalStatus" class="planned-calc-modal-status" aria-live="polite"></p>
+      <div class="planned-calc-currency-hint">(руб.)</div>
+      <div class="planned-calc-table-wrap">
+        <table class="planned-calc-table" id="plannedCalcTable">
+          <thead>
+            <tr>
+              <th class="planned-col-num">№№ строк</th>
+              <th class="planned-col-name">Наименование статей калькуляции</th>
+              <th class="planned-col-total">Всего</th>
+            </tr>
+            <tr class="planned-calc-subhead-row">
+              <th class="planned-col-num">1</th>
+              <th class="planned-col-name">2</th>
+              <th class="planned-col-total">3</th>
+            </tr>
+          </thead>
+          <tbody id="plannedCalcBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="plannedCalcSave">Сохранить в проект</button>
+        <button type="button" class="btn btn-primary" id="plannedCalcExportExcel">Скачать Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="enterpriseParamsModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds params-dialog" role="dialog" aria-modal="true" aria-labelledby="enterpriseParamsTitle">
+      <div class="params-head">
+        <h2 id="enterpriseParamsTitle">Параметры предприятия</h2>
+      </div>
+      <div id="enterpriseParamsMaterialSection" class="enterprise-params-modal-material">
+        <div class="eco-table-wrap enterprise-params-modal-material-scroll">
+          <table class="eco-data-table enterprise-params-material-table" aria-label="Закупочные цены материалов">
+            <colgroup>
+              <col style="width: 48px;" />
+              <col style="width: 45%;" />
+              <col style="width: 15%;" />
+              <col style="width: 20%;" />
+              <col style="width: 20%;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th style="width: 48px; text-align: center;">№</th>
+                <th>Материал, комплектующее</th>
+                <th>ед. изм.</th>
+                <th>Количество</th>
+                <th>Цена за ед., руб.</th>
+              </tr>
+            </thead>
+            <tbody id="enterpriseParamsMaterialBody"></tbody>
+          </table>
+        </div>
+        <div class="enterprise-params-modal-material-toolbar">
+          <button type="button" class="btn btn-secondary" id="enterpriseParamsMaterialAddRow">Добавить строку</button>
+        </div>
+      </div>
+      <div class="params-grid" id="enterpriseParamsFields"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="enterpriseParamsCancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="enterpriseParamsSave">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="techProcessModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds params-dialog" role="dialog" aria-modal="true" aria-labelledby="techProcessTitle" style="max-width: 480px;">
+      <div class="params-head">
+        <h2 id="techProcessTitle">Выбор тех. процесса</h2>
+      </div>
+      <div class="modal-body" style="padding: 20px 0; display: flex; flex-direction: column; gap: 12px;">
+        <button type="button" class="btn btn-primary" id="techProcessAutoBtn" style="width: 100%; padding: 12px; font-size: 13px; text-align: left; display: flex; flex-direction: column; gap: 4px; border-radius: 8px; border: 1px solid #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.38) 100%); font-weight: 600;">
+          <span>✨ 0. Автоопределение (рекомендация ИИ по чертежу)</span>
+          <span style="font-size: 11px; font-weight: 400; opacity: 0.85;">Нейросеть сама определит оптимальный технологический маршрут по КД</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="techProcessMetalBtn" style="width: 100%; padding: 12px; font-size: 13px; text-align: left; display: flex; flex-direction: column; gap: 4px; border-radius: 8px;">
+          <span>1. Механическая обработка детали</span>
+          <span style="font-size: 11px; font-weight: 400; opacity: 0.85;">Токарная, фрезерная, шлифовальная, электроэрозионная обработка</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="techProcessLaserBtn" style="width: 100%; padding: 12px; font-size: 13px; text-align: left; display: flex; flex-direction: column; gap: 4px; border-radius: 8px;">
+          <span>2. Листовая обработка</span>
+          <span style="font-size: 11px; font-weight: 400; opacity: 0.85;">Лазерная / плазменная резка листового проката, гибка</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="techProcessAssemblyBtn" style="width: 100%; padding: 12px; font-size: 13px; text-align: left; display: flex; flex-direction: column; gap: 4px; border-radius: 8px;">
+          <span>3. Сварочно-сборочные работы</span>
+          <span style="font-size: 11px; font-weight: 400; opacity: 0.85;">Сборка металлоконструкций, сварка, монтаж и крепёж</span>
+        </button>
+      </div>
+      <div class="modal-actions" style="margin-top: 10px;">
+        <button type="button" class="btn btn-secondary" id="techProcessCancel" style="width: 100%; border-radius: 8px;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="erpIntegrationModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds params-dialog erp-integration-dialog" role="dialog" aria-modal="true" aria-labelledby="erpIntegrationTitle">
+      <div class="erp-modal-body">
+        <div class="params-head">
+          <h2 id="erpIntegrationTitle">Подключение к ERP</h2>
+          <p class="modal-intro">Необязательно: сохраните параметры интеграции и при необходимости выполните первичную загрузку данных.</p>
+        </div>
+        <div class="params-grid params-grid--erp">
+          <label class="drawer-label">Тип интеграции
+            <select id="erpIntegrationType">
+              <option value="rest_api">REST API</option>
+              <option value="odata">OData</option>
+            </select>
+          </label>
+          <label class="drawer-label">Организация / tenant
+            <input id="erpTenant" type="text" autocomplete="off" placeholder="Идентификатор организации" />
+          </label>
+          <label class="drawer-label erp-field-span-2">URL API или базы
+            <input id="erpBaseUrl" type="url" autocomplete="off" placeholder="https://erp.example.com/api/v1" />
+          </label>
+          <label class="drawer-label erp-field-span-2">Логин сервисной учётки
+            <input id="erpServiceLogin" type="text" autocomplete="off" placeholder="Необязательно" />
+          </label>
+          <label class="drawer-label erp-field-span-2">API-ключ или client secret
+            <input id="erpApiKey" type="password" autocomplete="new-password" placeholder="Оставьте пустым при сохранении, чтобы не менять ключ" />
+          </label>
+        </div>
+        <div class="erp-row-actions">
+          <button type="button" class="btn btn-secondary btn-erp-action" id="erpTestBtn">Проверить подключение</button>
+          <span id="erpTestStatus" class="muted erp-status-text"></span>
+        </div>
+        <div id="erpImportSection" class="erp-import-block hidden">
+          <div class="analyze-setup-group-title erp-import-heading">Объём импорта</div>
+          <div class="params-grid params-grid--erp-checks">
+            <label class="drawer-label erp-inline-check"><input type="checkbox" id="erpScopeNom" checked /> Номенклатура</label>
+            <label class="drawer-label erp-inline-check"><input type="checkbox" id="erpScopeStock" /> Остатки</label>
+            <label class="drawer-label erp-inline-check"><input type="checkbox" id="erpScopeOrders" /> Заказы</label>
+          </div>
+          <div class="params-grid params-grid--erp-dates">
+            <label class="drawer-label">Период с
+              <input type="date" id="erpPeriodFrom" />
+            </label>
+            <label class="drawer-label">Период по
+              <input type="date" id="erpPeriodTo" />
+            </label>
+          </div>
+          <div class="erp-row-actions erp-row-actions--import">
+            <button type="button" class="btn btn-primary btn-erp-action" id="erpImportBtn">Запустить загрузку</button>
+            <span id="erpImportStatus" class="muted erp-status-text"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions modal-actions--erp-footer">
+        <button type="button" class="btn btn-secondary" id="erpModalCancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="erpModalSave">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="economicsParamsModal" class="eco-modal hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ecoDialogTitle">
+      <div class="eco-dialog">
+        <div class="eco-dialog-head">
+          <div>
+            <h2 id="ecoDialogTitle">Экономические параметры</h2>
+            <p>Выберите способ ввода данных и заполните параметры расчёта ТЭО</p>
+          </div>
+          <div class="eco-head-actions">
+            <button class="eco-back-btn" id="ecoClose" type="button" onclick="window.smartEngineerCloseEconomicsParams(event, false)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Вернуться
+            </button>
+          </div>
+        </div>
+        <div class="eco-dialog-body">
+
+          
+          <div>
+            <div class="eco-section-label">Режим ввода данных</div>
+            <div class="eco-mode-selector" id="ecoModeSelector" style="--eco-mode-index: 0;">
+              <span class="eco-mode-glider" aria-hidden="true"></span>
+              <div class="eco-mode-selector-row">
+                <button class="eco-mode-opt selected" data-mode="file_manual" type="button">
+                  <div class="eco-mode-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+                  </div>
+                  <div class="eco-mode-opt-text">
+                    <strong>Файл + ручной ввод</strong>
+                    <span>Данные из Тех. карты или накладной + ручное дополнение всех параметров</span>
+                  </div>
+                </button>
+                <button class="eco-mode-opt" data-mode="basic" type="button">
+                  <div class="eco-mode-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </div>
+                  <div class="eco-mode-opt-text">
+                    <strong>Только основные параметры</strong>
+                    <span>Тех. карта без экон. данных — только параметры листа 1</span>
+                  </div>
+                </button>
+                <button class="eco-mode-opt" data-mode="file_only" type="button">
+                  <div class="eco-mode-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </div>
+                  <div class="eco-mode-opt-text">
+                    <strong>Только из файла</strong>
+                    <span>Ручной ввод недоступен — данные берутся исключительно из загруженных файлов</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div id="ecoFileStrip">
+            <div class="eco-section-label">Источник данных</div>
+            <div class="eco-file-strip">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--success);flex-shrink:0;"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+              <div style="flex:1;">
+                <strong id="ecoFileName">Файл не выбран</strong>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">Тех. карта, накладная или файл с экономическими расчётами (.xlsx, .docx, .pdf)</div>
+              </div>
+              <label class="secondary-btn" style="font-size:13px;cursor:pointer;min-height:38px;padding:8px 14px;border-radius:12px;">
+                Выбрать файл
+                <input type="file" id="ecoFileInput" accept=".xlsx,.xls,.docx,.doc,.pdf,.txt,.csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          
+          <div class="eco-file-only-notice hidden" id="ecoFileOnlyNotice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="M12 8v4M12 16h.01" stroke-linecap="round"/></svg>
+            <div>
+              <strong>Режим «Только файл»</strong> — ручной ввод параметров недоступен.
+              Загрузите Тех. карту, накладную или файл с расчётами — система извлечёт данные автоматически.
+            </div>
+          </div>
+
+          
+          <div id="ecoManualBlock">
+            <div
+              id="ecoTableShortcuts"
+              class="eco-table-shortcuts"
+              role="group"
+              aria-label="Заполнение детальных таблиц"
+            >
+              <button type="button" class="eco-table-shortcut-btn primary-btn" id="ecoOpenNormsBtn" data-table="norms">
+                Нормативы
+              </button>
+              <button type="button" class="eco-table-shortcut-btn primary-btn" id="ecoOpenMaterialsBtn" data-table="materials">
+                Материалы и комплектующие
+              </button>
+              <button type="button" class="eco-table-shortcut-btn primary-btn" id="ecoOpenServicesBtn" data-table="services">
+                Услуги сторонних организаций
+              </button>
+              <button type="button" class="eco-table-shortcut-btn primary-btn" id="ecoOpenLaborBtn" data-table="labor">
+                Оценка трудочасов
+              </button>
+            </div>
+          </div>
+
+          
+          <div class="eco-dialog-footer-actions">
+            <span id="ecoSaveStatus" class="eco-save-status" aria-live="polite"></span>
+            <button class="secondary-btn eco-planned-preview-btn" id="ecoPlannedCalcPreviewBtn" type="button" style="min-height:40px;padding:9px 20px;font-size:13px;border-radius:14px;">Плановая калькуляция</button>
+            <button class="primary-btn" id="ecoSaveBtn" type="button" onclick="window.smartEngineerSaveEconomicsParams(event)" style="min-height:40px;padding:9px 20px;font-size:13px;border-radius:14px;">Сохранить параметры</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="eco-table-modal hidden" id="ecoTableModal" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="eco-table-dialog">
+        <div class="eco-table-head">
+          <h3 id="ecoTableTitle">Таблица</h3>
+          <div class="eco-table-actions">
+            <button class="secondary-btn" id="ecoTableAddRow" type="button" style="font-size:13px;min-height:36px;padding:7px 14px;border-radius:12px;">
+              + Добавить строку
+            </button>
+            <button class="primary-btn" id="ecoTableSave" type="button" style="font-size:13px;min-height:36px;padding:7px 14px;border-radius:12px;">
+              Сохранить
+            </button>
+            <button class="icon-close" id="ecoTableClose" type="button">×</button>
+          </div>
+        </div>
+        <div class="eco-table-wrap" id="ecoTableMount"></div>
+        <div class="eco-table-footer" id="ecoTableFooter"></div>
+      </div>
+    </div>
+
+  <div class="drawer drawer--ds hidden" id="drawer">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">Раздел</h2>
+        <button type="button" class="drawer-close" id="drawerClose">×</button>
+      </div>
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+    
+  
+  <div id="paramTemplatesModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds param-templates-modal-card" role="dialog" aria-modal="true" aria-labelledby="paramTemplatesModalTitle">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h2 id="paramTemplatesModalTitle" class="modal-title">Выбор шаблона параметров</h2>
+          <p class="modal-subtitle">Выберите профиль производственных и экономических данных или создайте новый</p>
+        </div>
+        <button type="button" class="icon-close" id="paramTemplatesModalClose" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-body param-templates-modal-body">
+        <div class="param-templates-current-status">
+          <span class="param-templates-status-label">Текущий активный шаблон:</span>
+          <span class="param-templates-status-badge" id="paramTemplatesCurrentBadge">Шаблон для проверки - АТ</span>
+        </div>
+
+        <div class="param-templates-section-label">Доступные шаблоны параметров:</div>
+        <div class="param-templates-list" id="paramTemplatesList">
+          
+        </div>
+      </div>
+
+      <div class="modal-actions param-templates-modal-foot">
+        <button type="button" class="btn btn-secondary param-template-create-btn" id="btnOpenCreateTemplateModal">
+          <span class="btn-icon">➕</span> Создать шаблон
+        </button>
+        <button type="button" class="btn btn-primary" id="paramTemplatesModalDone">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="createParamTemplateModal" class="modal-overlay modal-overlay--ds hidden" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--ds create-param-template-card" role="dialog" aria-modal="true" aria-labelledby="createParamTemplateModalTitle">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h2 id="createParamTemplateModalTitle" class="modal-title">Создание нового шаблона</h2>
+          <p class="modal-subtitle">Задайте название и настройте параметры для сохранения в шаблоне</p>
+        </div>
+        <button type="button" class="icon-close" id="createParamTemplateModalClose" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-body create-param-template-body">
+        <div class="create-param-template-form-group">
+          <label for="createTemplateNameInput" class="create-param-template-label">Название шаблона:</label>
+          <input type="text" id="createTemplateNameInput" class="create-param-template-input" placeholder="Например: Пользовательский шаблон 1" maxlength="60" />
+        </div>
+
+        <div class="create-param-template-sections-title">Настройка входящих данных:</div>
+        <div class="create-param-template-buttons-grid">
+          <button type="button" class="workspace-btn create-param-template-section-btn" id="btnTplEditEnterprise">
+            <span class="btn-icon">🏭</span>
+            <span class="btn-title">Параметры предприятия</span>
+            <span class="btn-desc">Оборудование, операции, ФОТ, часовые ставки</span>
+          </button>
+          <button type="button" class="workspace-btn create-param-template-section-btn" id="btnTplEditEconomics">
+            <span class="btn-icon">📊</span>
+            <span class="btn-title">Экономические параметры</span>
+            <span class="btn-desc">Нормативы, материалы, формы ЗП, калькуляция</span>
+          </button>
+        </div>
+
+        <div class="create-param-template-hint-box">
+          💡 При нажатии кнопок откроются стандартные окна редактирования. После настройки нажмите <strong>«Сохранить»</strong>, чтобы записать данные в текущий шаблон.
+        </div>
+      </div>
+
+      <div class="modal-actions create-param-template-modal-foot">
+        <button type="button" class="btn btn-secondary" id="createParamTemplateCancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="btnSaveNewTemplate">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="analysisLoadingOverlay" class="analysis-loading-overlay hidden" aria-hidden="true" role="status" aria-live="polite">
+    <div class="analysis-loading-card">
+      <div class="analysis-gear-container" aria-hidden="true">
+        <svg class="analysis-gear analysis-gear--main" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gearGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.18" />
+            </linearGradient>
+          </defs>
+          <path d="M 85.61 44.74 L 97.83 45.98 L 97.83 54.02 L 85.61 55.26 L 83.47 63.25 L 93.43 70.44 L 89.42 77.39 L 78.21 72.36 L 72.36 78.21 L 77.39 89.42 L 70.44 93.43 L 63.25 83.47 L 55.26 85.61 L 54.02 97.83 L 45.98 97.83 L 44.74 85.61 L 36.75 83.47 L 29.56 93.43 L 22.61 89.42 L 27.64 78.21 L 21.79 72.36 L 10.58 77.39 L 6.57 70.44 L 16.53 63.25 L 14.39 55.26 L 2.17 54.02 L 2.17 45.98 L 14.39 44.74 L 16.53 36.75 L 6.57 29.56 L 10.58 22.61 L 21.79 27.64 L 27.64 21.79 L 22.61 10.58 L 29.56 6.57 L 36.75 16.53 L 44.74 14.39 L 45.98 2.17 L 54.02 2.17 L 55.26 14.39 L 63.25 16.53 L 70.44 6.57 L 77.39 10.58 L 72.36 21.79 L 78.21 27.64 L 89.42 22.61 L 93.43 29.56 L 83.47 36.75 Z" fill="url(#gearGradMain)" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="50" cy="50" r="42" stroke="#38bdf8" stroke-width="0.8" stroke-opacity="0.35" stroke-dasharray="2 2" />
+          <circle cx="50" cy="50" r="35" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.6" />
+          <circle cx="50" cy="24.5" r="4.5" fill="#0c1222" stroke="#38bdf8" stroke-width="1.4" />
+          <circle cx="75.5" cy="50" r="4.5" fill="#0c1222" stroke="#38bdf8" stroke-width="1.4" />
+          <circle cx="50" cy="75.5" r="4.5" fill="#0c1222" stroke="#38bdf8" stroke-width="1.4" />
+          <circle cx="24.5" cy="50" r="4.5" fill="#0c1222" stroke="#38bdf8" stroke-width="1.4" />
+          <circle cx="50" cy="50" r="16" fill="url(#gearGradMain)" stroke="#38bdf8" stroke-width="1.6" />
+          <path d="M 50 41 A 9 9 0 0 0 46.5 42.5 L 46.5 38.5 L 53.5 38.5 L 53.5 42.5 A 9 9 0 0 0 50 41 Z M 50 41 A 9 9 0 1 1 49.9 41 Z" fill="#0a0e1a" stroke="#38bdf8" stroke-width="1.5" />
+        </svg>
+        <svg class="analysis-gear analysis-gear--secondary" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gearGradSec" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.36" />
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.20" />
+            </linearGradient>
+          </defs>
+          <path d="M 84.16 42.36 L 97.62 43.98 L 97.62 56.02 L 84.16 57.64 L 79.55 68.75 L 87.93 79.42 L 79.42 87.93 L 68.75 79.55 L 57.64 84.16 L 56.02 97.62 L 43.98 97.62 L 42.36 84.16 L 31.25 79.55 L 20.58 87.93 L 12.07 79.42 L 20.45 68.75 L 15.84 57.64 L 2.38 56.02 L 2.38 43.98 L 15.84 42.36 L 20.45 31.25 L 12.07 20.58 L 20.58 12.07 L 31.25 20.45 L 42.36 15.84 L 43.98 2.38 L 56.02 2.38 L 57.64 15.84 L 68.75 20.45 L 79.42 12.07 L 87.93 20.58 L 79.55 31.25 Z" fill="url(#gearGradSec)" stroke="#818cf8" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="50" cy="50" r="42" stroke="#818cf8" stroke-width="0.8" stroke-opacity="0.35" stroke-dasharray="2 2" />
+          <circle cx="50" cy="50" r="34" stroke="#818cf8" stroke-width="1.4" stroke-opacity="0.6" />
+          <circle cx="33" cy="33" r="4.2" fill="#0c1222" stroke="#818cf8" stroke-width="1.4" />
+          <circle cx="67" cy="33" r="4.2" fill="#0c1222" stroke="#818cf8" stroke-width="1.4" />
+          <circle cx="67" cy="67" r="4.2" fill="#0c1222" stroke="#818cf8" stroke-width="1.4" />
+          <circle cx="33" cy="67" r="4.2" fill="#0c1222" stroke="#818cf8" stroke-width="1.4" />
+          <circle cx="50" cy="50" r="16" fill="url(#gearGradSec)" stroke="#818cf8" stroke-width="1.6" />
+          <path d="M 50 41 A 9 9 0 0 0 46.5 42.5 L 46.5 38.5 L 53.5 38.5 L 53.5 42.5 A 9 9 0 0 0 50 41 Z M 50 41 A 9 9 0 1 1 49.9 41 Z" fill="#0a0e1a" stroke="#818cf8" stroke-width="1.5" />
+        </svg>
+        <div class="analysis-gear-glow"></div>
+      </div>
+      <div class="analysis-loading-content">
+        <h3 id="analysisLoadingTitle" class="analysis-loading-title">Выполняется инженерный анализ чертежа</h3>
+        <p id="analysisLoadingSubtitle" class="analysis-loading-subtitle">
+          ИИ определяет геометрию, размеры, шероховатости и формирует технологический процесс…
+        </p>
+        <div class="analysis-loading-bar-wrap">
+          <div class="analysis-loading-bar-indeterminate"></div>
+        </div>
+        <div class="analysis-loading-badge">
+          <span class="analysis-loading-badge-pulse"></span>
+          <span id="analysisLoadingStatus">Обработка нейросетью</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/demo_korpus_workspace.js?v=3.5"></script>
+  <script src="/static/app.js?v=3.5"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+stages:
+  - deploy
+
+deploy_infrastructure:
+  stage: deploy
+  tags:
+    - jetson
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  script:
+    - mkdir -p /opt/smeta
+    - cp docker-compose.yml /opt/smeta/docker-compose.yml
+    - cd /opt/smeta && (docker compose -p smeta up -d || docker-compose -p smeta up -d)

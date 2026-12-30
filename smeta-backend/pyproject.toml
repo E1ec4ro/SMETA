@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smeta-backend"
+version = "1.0.0"
+dependencies = ["fastapi>=0.109.0", "pydantic>=2.6.0", "httpx>=0.26.0"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
